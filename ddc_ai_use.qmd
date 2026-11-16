@@ -1,0 +1,94 @@
+---
+title: "Tidyverse"
+format: html
+editor: visual
+---
+
+This assignment focuses on highlighting packages within the Tidyverse and collaboration on GitHub. The dataset I chose can be found at <https://www.kaggle.com/datasets/eishatuzzuhra/ai-usage-and-impact-on-students-and-professionals>. It contains 300 observations of 19 variables, both numerical and categorical, pertaining to AI usage and impact on students and professionals.
+
+I highlight multiple functions from the Tidyverse package to clean and visualize the data. Since the data is publicly available on Kaggle, I also used the RKaggle package to load the data.
+
+```{r}
+#| message: false
+#| warning: false
+library(RKaggle)
+library(tidyverse)
+
+ai_use <- get_dataset("eishatuzzuhra/ai-usage-and-impact-on-students-and-professionals")
+
+```
+
+With the data loaded, I used the count function to show what specific observations were in the Gender and Education_Level columns. With this knowledge I cleaned these two columns using case_when from the dlpyr package matched with the in operator, %in%, to consolidate the observations into a single schema. For instance, Education_Level now only contains High School, Bachelor's, Master's, and Doctorate whereas it used to contain duplicitave categories like high school and bachelors.
+
+There were also many columns containing data that should be nueric in character columns. For example, a participant in the study could have reported they work 40 H a week. In order to rectify this issue, I used the readr package's parse_number function paired with dplyr's mutate and across functions. This allowed me to simultaneously pull just the numeric data out of multiple columns and convert these column's data types to numeric.
+
+```{r}
+
+ai_use |> 
+  count(Education_Level, sort = TRUE)
+
+ai_use |> 
+  count(Gender, sort = TRUE)
+
+
+ai_use <- ai_use |> 
+  mutate(Education_Level = case_when(
+    Education_Level %in% c("master's degree", "Masters", "MA/MSc") ~ "Master's",
+    Education_Level %in% c("bachelor's degree", "Bachelors", "BA/BSc", "undergrad", "Undergraduate") ~ "Bachelor's", 
+    Education_Level %in% c("PhD", "Ph.D.", "doctorate") ~ "Doctorate",
+    Education_Level %in% c("Diploma", "HS", "high school") ~ "High School",
+    .default = Education_Level)) |> 
+  mutate(Gender = case_when(
+    Gender %in% c("male", "M", "MALE") ~ "Male",
+    Gender %in% c("F", "FEMALE", "female") ~ "Female",
+    Gender %in% c("other", "Non-binary") ~ "Other",
+    .default = Gender)) |> 
+  mutate(across(c("Age",
+                  "Monthly_Income",
+                  "AI_Usage_Hours_Per_Day",
+                  "Monthly_AI_Cost", 
+                  "Time_Saved_Hours_Per_Week", 
+                  "Work_or_Study_Hours_Per_Day"), parse_number))
+  
+  
+ai_use |> 
+count(Education_Level, sort = TRUE)
+
+ai_use |> 
+  count(Gender, sort = TRUE)
+
+```
+
+After the data is tidy enough, I created some visuals using the ggplot2 package. First, some simple bar graphs showing the composition of the sample by student or professional and then by education type.
+
+```{r}
+ai_use |> 
+  ggplot(aes(x= User_Type, fill = User_Type)) + 
+  geom_bar() + 
+  labs(title = "Sample Composition", x = "", y = "Records") + 
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.5)
+```
+
+```{r}
+
+ai_use |> 
+  filter(!is.na(Education_Level)) |> 
+  ggplot(aes(y= Education_Level)) + 
+  geom_bar() + 
+  labs(title = "Sample Education Level", x = "Records" , y ="") 
+```
+
+Now that the numeric data has been converted to the correct data type, I wanted to see if there is a relationship between how much someone in the sample uses AI and how much time they report saving.
+
+```{r}
+
+ai_use |> 
+  filter(!is.na(AI_Usage_Hours_Per_Day),
+         !is.na(Time_Saved_Hours_Per_Week)) |> 
+  ggplot(aes(x = AI_Usage_Hours_Per_Day, y = Time_Saved_Hours_Per_Week)) + 
+  geom_point() + 
+  labs(title = "AI Usage vs. Reported Time Saved", 
+       x = "AI Usage (hours/day)",
+       y = "Time Saved (hours/week)") + 
+  stat_smooth(method = "lm", se = FALSE)
+```
