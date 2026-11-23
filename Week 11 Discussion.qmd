@@ -1,0 +1,46 @@
+---
+title: "Deezer Recommender System"
+author: "Dylan DiTucci-Cappiello"
+format: typst
+editor: visual
+---
+
+## Introduction
+
+Deezer is a music streaming software launched in 2007. Today it has over 120 million tracks listened to by 16 million users worldwide. The platform employs collaborative filtering, real time re-ranking, and a new cold start embedding process.
+
+## Scenario Design
+
+### Who are the users?
+
+Individuals looking to stream a large catalog of high-fidelity music to internet connected devices.
+
+### What are their key goals?
+
+Users want to listen to music they love with the audio quality they deserve while supporting their favorite artists. Users want to find new music that fits their tastes as well as have access to curated playlists.
+
+### How can the system help accomplish these user goals?
+
+Deezer users are offered a larger catalog of music, higher quality streaming, competitive subscription prices, and an artist-centric model. The platform also features cold start embedding and professional editor curated playlists. Deezer's leveraging of AI is also unique. It employs a deep learning model to support its recommendations but also actively filters out AI generated music.
+
+## Deezer's Recommender System
+
+Deezer relies on a collaborative filtering model. Collaborative filters recommend items based on certain similarity measures. It is comparable those used by other large scale recommender systems like Amazon, but relies more on implicit feedback. For example, number of times a song was replayed in a given time period, if a song was skipped, and how quickly a song was skipped. The musical items are categorized in a vector space. Once vectorized, methods like Alternating Least Squares, Singular Value Decomposition, and Approximate Nearest Neighbors are applied to group items by similarity. A part of this is a feature called Flow which allows users to have more direct control over the music they listen to. Flow lets users take control by fine tuning preferences. While a more specific set of recommended items can me produced, Flow is optional and requires users to work harder to get the right items.
+
+## Deezer's Cold Start Recommendation
+
+New items will not have much data associated with them aside from genre or artist. In order to add these items to recommendations, Deezer applies a waveform analysis that is then fed into 3-layer convolutional neural network. This CNN analyzes features like tempo and instrumentation to add more attributes that can be used to form a recommendation that incorporates user data. These new musical items will be shown to users in a carousel that shows only new music. After implementing this feature, user interaction with new music increased by 6%.
+
+## Curated Playlists
+
+Aside from using a large scale recommender system and deep CNN, Deezer also employs professional music editors to create playlists based on genre and taste. This personal touch sets the platform aside from other streaming services by adding a human element to finding new music.
+
+## Improvements
+
+### Causal Inference
+
+Deezer can take inspiration from its competitors by using causal inference to deliver recommendations to users that would not organically find this music on their own. Spotify does this by using "dual-threshold targeting policy that delivers a recommendation only when the probability of a treated stream is high and the probability of organic stream is low".
+
+### User Influenced Search
+
+Deezer should implement a search that takes a user's profile into account. Oftentimes, users are frustrated with how inefficient the search can be. The platform is weak around inexact searches. It will also tend to show more popular tracks first then return the desired result. Taking a user's profile and liked songs would dramatically increase the speed at which users can find their desired tracks.
